@@ -4749,6 +4749,7 @@ int dsi_panel_set_lp1(struct dsi_panel *panel)
 	int rc = 0;
 	int brightness;
 	int lp1_cmd_flag = DSI_CMD_SET_LP1;
+	bool reset_fod_ui = false;
 
 	if (!panel) {
 		DSI_ERR("invalid params\n");
@@ -4789,14 +4790,22 @@ int dsi_panel_set_lp1(struct dsi_panel *panel)
 		finger_hbm_flag = 0;
 	}
 
+	if (panel->fod_ui) {
+		panel->fod_ui = false;
+		reset_fod_ui = true;
+	}
+
 exit:
 	mutex_unlock(&panel->panel_lock);
+	if (reset_fod_ui)
+		dsi_panel_set_fod_ui(panel, false);
 	return rc;
 }
 
 int dsi_panel_set_lp2(struct dsi_panel *panel)
 {
 	int rc = 0;
+	bool reset_fod_ui = false;
 
 	if (!panel) {
 		DSI_ERR("invalid params\n");
@@ -4816,8 +4825,15 @@ int dsi_panel_set_lp2(struct dsi_panel *panel)
 		finger_hbm_flag = 0;
 	}
 
+	if (panel->fod_ui) {
+		panel->fod_ui = false;
+		reset_fod_ui = true;
+	}
+
 exit:
 	mutex_unlock(&panel->panel_lock);
+	if (reset_fod_ui)
+		dsi_panel_set_fod_ui(panel, false);
 	return rc;
 }
 
@@ -5254,6 +5270,7 @@ error:
 int dsi_panel_disable(struct dsi_panel *panel)
 {
 	int rc = 0;
+	bool reset_fod_ui = false;
 
 	if (!panel) {
 		DSI_ERR("invalid params\n");
@@ -5293,7 +5310,14 @@ int dsi_panel_disable(struct dsi_panel *panel)
 		finger_hbm_flag = 0;
 	}
 
+	if (panel->fod_ui) {
+		panel->fod_ui = false;
+		reset_fod_ui = true;
+	}
+
 	mutex_unlock(&panel->panel_lock);
+	if (reset_fod_ui)
+		dsi_panel_set_fod_ui(panel, false);
 	return rc;
 }
 
